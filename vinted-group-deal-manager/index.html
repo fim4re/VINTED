@@ -1,0 +1,20 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vinted Group Deal Manager</title>
+<style>
+:root{--bg:#f3f6f6;--card:#fff;--ink:#102a2c;--line:#cfdcdc;--acc:#00727a;--yes:#17803d;--no:#c0303b;--wait:#6b7478;color-scheme:light}
+[data-theme=dark]{--bg:#0c1a1c;--card:#142628;--ink:#e8f1f1;--line:#2b4346;--acc:#087f88;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+nav{display:flex;gap:4px;overflow-x:auto;padding:8px;position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line)}
+nav a{white-space:nowrap;padding:8px 12px;border-radius:20px;color:inherit;text-decoration:none}nav a.on{background:var(--acc);color:#fff}
+main{max-width:1100px;margin:auto;padding:12px}
+input,select,textarea,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px;max-width:100%}
+button{cursor:pointer}.p{background:var(--acc);color:#fff}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-wrap:anywhere}
+.ph{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:4px}.ph img{width:100%;flex:none;aspect-ratio:4/5;object-fit:cover;border-radius:8px;scroll-snap-align:start}
+.yes{color:var(--yes)}.no{color:var(--no)}.wait{color:var(--wait)}.on.yes,.on.no,.on.wait{color:#fff;background:var(--yes)}.on.no{background:var(--no)}.on.wait{background:var(--wait)}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.big{font-size:24px;font-weight:700}.warn{border-color:var(--no);color:var(--no)}
+form.card{display:grid;gap:8px;max-width:560px}label{display:grid;gap:3px}
+</style>
+<nav id="nav"></nav><main id="main">Chargement…</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script><script src="logic.js"></script><script src="app.js"></script></html>
