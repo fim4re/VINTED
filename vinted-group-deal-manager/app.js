@@ -3,10 +3,14 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const eur=n=>(+n).toFixed(2)+' €',mad=n=>n==null?'— MAD':n.toFixed(2)+' MAD';
 const when=d=>new Date(d).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});
 const PAGES={dash:'Tableau de bord',all:'Tous les articles',pending:'Votes en attente',ok:'Approuvés',list:'Liste d’achat',budget:'Budget',members:'Membres',settings:'Réglages',add:'+ Ajouter'};
+const I={dash:'M3 11 12 3l9 8v10h-6v-6H9v6H3z',all:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',pending:'M12 3a9 9 0 1 0 .1 0M12 7v5l3 3',ok:'M4 12l5 5L20 6',list:'M6 8h12l1 13H5zM9 8a3 4 0 0 1 6 0',budget:'M3 6h18v13H3zM3 10h18M16 15h2',members:'M9 11a4 4 0 1 0-.1 0M2 21c1-8 13-8 14 0M17 4a4 4 0 0 1 0 7M18 15c3 1 4 3 4 6',settings:'M4 7h16M4 17h16M9 4v6M15 14v6',add:'M12 4v16M4 12h16',more:'M5 12h.1M12 12h.1M19 12h.1'};
+const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>`;
+PAGES.more='Plus';
 const CAT=['Baskets','Vestes','T-shirts','Polos','Sweats à capuche','Sweatshirts','Joggings','Pantalons','Jeans','Chemises','Accessoires','Autre'];
 const BRAND=['Nike','Adidas','Puma','Ralph Lauren','Tommy Hilfiger','Lacoste','Zara','The North Face','Autre'];
 const GENDER=['Homme','Femme','Unisexe'],COND=['Neuf avec étiquette','Neuf sans étiquette','Très bon état','Bon état'];
 const ST={pending:'En attente',approved:'Approuvé',refused:'Refusé'},V={yes:'Valider',no:'Refuser',wait:'En attente'};
+let shared=(s=>s.match(/https:\/\/[^\s]+/)?.[0]||'')(['url','text','title'].map(k=>new URLSearchParams(location.search).get(k)||'').join(' '));
 let me,users=[],P=[],S={},F={},timer;
 const name=id=>{const u=users.find(u=>u.id===id);return u?esc(u.avatar+' '+u.name):'?'};
 const opts=(a,sel,first)=>(first?`<option value="">${first}</option>`:'')+a.map(x=>{const[k,l]=Array.isArray(x)?x:[x,x];return`<option value="${esc(k)}"${k===sel?' selected':''}>${esc(l)}</option>`}).join('');
@@ -43,7 +47,7 @@ const sel=(k,l,a)=>`<select data-f="${k}" aria-label="${l}">${opts(a,F[k],l)}</s
 const inp=(k,l,t='text')=>`<label>${l}<input data-f="${k}" type="${t}" value="${esc(F[k])}"></label>`;
 function render(){
  const page=PAGES[location.hash.slice(1)]?location.hash.slice(1):'dash',b=budget(P,S);
- $('#nav').innerHTML=Object.entries(PAGES).map(([k,l])=>`<a href="#${k}" class="${k===page?'on':''}">${l}</a>`).join('');
+ $('#nav').innerHTML=Object.entries(PAGES).map(([k,l])=>`<a href="#${k}" class="n-${k}${k===page?' on':''}">${icon(k)}<span>${l}</span></a>`).join('');
  const stats=a=>`<div class="grid">${a.map(([l,v])=>`<div class="card">${l}<div class="big">${v}</div></div>`).join('')}</div>`;
  const warn=b.left<0?`<p class="card warn">Budget dépassé de ${mad(-b.left)}.</p>`:S.rate?'':'<p class="card warn">Saisissez le taux EUR/MAD dans Budget.</p>';
  const money=[['Dépensé',eur(b.spent)+'<br>'+mad(b.mad(b.spent))],['Réservé',eur(b.reserved)+'<br>'+mad(b.mad(b.reserved))],['Budget restant',mad(b.left)]];
@@ -57,11 +61,15 @@ function render(){
  if(page==='ok')h+=grid(P.filter(p=>status(p.votes)==='approved'&&p.state==='none'&&!p.removed_reason));
  if(page==='list')h+=warn+grid(P.filter(p=>status(p.votes)==='approved'&&!p.removed_reason),true)+'<h2>Retirés</h2>'+grid(P.filter(p=>p.removed_reason));
  if(page==='budget')h+=warn+stats([['Budget initial',mad(+S.budget_mad)],['Articles proposés',b.count],['Articles approuvés',b.approved],['Total',eur(b.eur)+'<br>'+mad(b.mad(b.eur))],...money])+`<form class="card" id="set"><label>Budget (MAD)<input name="budget_mad" type="number" min="0" step="0.01" required value="${S.budget_mad}"></label><label>1 EUR en MAD (saisi à la main)<input name="rate" type="number" min="0.0001" step="any" required value="${S.rate??''}"></label><button class="p">Enregistrer</button></form>`;
+ if(page==='more')h+='<div class="grid">'+['pending','ok','budget','members','settings'].map(k=>`<a class="card tile" href="#${k}">${icon(k)} ${PAGES[k]}</a>`).join('')+'</div>';
  if(page==='members')h+=stats(users.map(u=>[name(u.id),P.filter(p=>p.added_by===u.id).length+' ajout(s)']));
  if(page==='settings')h+=`<form class="card" id="prof"><label>Nom<input name="name" required value="${esc(users.find(u=>u.id===me).name)}"></label><label>Avatar (emoji)<input name="avatar" required maxlength="4" value="${esc(users.find(u=>u.id===me).avatar)}"></label><button class="p">Enregistrer</button></form><div class="row"><button id="theme">Mode clair / sombre</button><button id="out">Se déconnecter</button></div>`;
  if(page==='add'){const t=(n,l,x='required')=>`<label>${l}<input name="${n}" ${x}></label>`,s=(n,l,a)=>`<label>${l}<select name="${n}" required>${opts(a,'','Choisir')}</select></label>`,num=n=>`type="number" min="0" step="0.01" inputmode="decimal" ${n}`;
-  h+=`<form class="card" id="add"><p>Vinted n’est pas lu automatiquement : collez le lien, puis saisissez les informations.</p>${t('url','Lien Vinted','type="url" pattern="https://.*"')}<label>Photos ou captures<input name="files" type="file" accept="image/*" multiple required></label>${t('title','Nom')}${s('brand','Marque',BRAND)}${s('category','Type',CAT)}${s('gender','Genre',GENDER)}${t('size','Taille')}${s('condition','État',COND)}${t('price','Prix Vinted (€)',num('required'))}${t('delivery','Livraison (€)',num('required'))}${t('fee','Protection acheteur (€)',num('required'))}${t('seller','Vendeur','')}<label>Notes<textarea name="notes"></textarea></label><button class="p">Publier l’article</button></form>`}
- $('#main').innerHTML=h}
+  h+=`<form class="card" id="add">${t('url','Lien Vinted','type="url" pattern="https://.*" placeholder="Collez le lien ici"')}<p>Le lien remplit le nom, et parfois la marque et le type. Vérifiez, puis ajoutez le prix, la taille, l’état et une capture.</p><label>Photos ou captures<input name="files" type="file" accept="image/*" multiple required></label>${t('title','Nom')}${s('brand','Marque',BRAND)}${s('category','Type',CAT)}${s('gender','Genre',GENDER)}${t('size','Taille')}${s('condition','État',COND)}${t('price','Prix Vinted (€)',num('required'))}${t('delivery','Livraison (€)',num('required'))}${t('fee','Protection acheteur (€)',num('required'))}${t('seller','Vendeur','')}<label>Notes<textarea name="notes"></textarea></label><button class="p">Publier l’article</button></form>`}
+ $('#main').innerHTML=h;
+ if(page==='add'&&shared){const f=$('#add');f.url.value=shared;fill(f);shared='';history.replaceState(null,'',location.pathname+'#add')}}
+function fill(f){const r=fromLink(f.url.value,BRAND,CAT);if(!r)return;f.url.value=r.url;for(const k of['title','brand','category'])if(r[k]&&!f[k].value)f[k].value=r[k]}
+document.addEventListener('input',e=>{if(e.target.name==='url')fill(e.target.form)});
 document.addEventListener('change',async e=>{const d=e.target.dataset;
  if(d.f){F[d.f]=e.target.value;render()}
  if(d.state){try{await run(db.from('products').update({state:e.target.value}).eq('id',d.state))}finally{e.target.blur();load()}}});
@@ -86,7 +94,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
 async function start(){
  const{data}=await db.auth.getSession();
  if(!data.session){$('#main').innerHTML='<form class="card" id="login"><h1>Connexion</h1><label>E-mail<input name="email" type="email" required></label><label>Mot de passe<input name="password" type="password" required></label><button class="p">Se connecter</button></form>';return}
- me=data.session.user.id;await load();
+ me=data.session.user.id;if(shared)location.hash='add';await load();
  if(!users.some(u=>u.id===me)){$('#main').textContent='Compte non ajouté au groupe (voir README).';return}
  db.channel('all').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(timer);timer=setTimeout(load,200)}).subscribe();
  addEventListener('focus',load)}
