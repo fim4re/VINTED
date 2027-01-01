@@ -1,7 +1,7 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#00727a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><title>Vinted Group Deal Manager</title>
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#5b5bf0"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><title>Vinted Group Deal Manager</title>
 <style>
-:root{--bg:#f2f5f5;--card:#fff;--ink:#102a2c;--mut:#5b6e70;--line:#dbe5e5;--acc:#00727a;--yes:#17803d;--no:#c0303b;--wait:#6b7478;color-scheme:light}
-[data-theme=dark]{--bg:#0b1719;--card:#132426;--ink:#e8f1f1;--mut:#9db3b5;--line:#263e41;--acc:#0a8a93;color-scheme:dark}
+:root{--bg:#f6f7fc;--card:#fff;--ink:#171a3a;--mut:#5b6e70;--line:#e8e9f4;--acc:#5b5bf0;--yes:#17803d;--no:#c0303b;--wait:#6b7478;color-scheme:light}
+[data-theme=dark]{--bg:#0f1024;--card:#1a1c36;--ink:#e8f1f1;--mut:#9db3b5;--line:#2d3052;--acc:#6d6df5;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Roboto,sans-serif;padding-top:env(safe-area-inset-top)}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 nav{display:flex;flex-wrap:wrap;gap:4px;padding:8px;background:var(--card);border-bottom:1px solid var(--line)}
@@ -17,6 +17,14 @@ button{cursor:pointer;font-weight:600}.p{background:var(--acc);color:#fff;border
 form.card{display:grid;gap:12px;max-width:560px}label{display:grid;gap:4px;font-weight:600}
 @media(max-width:700px){nav{position:fixed;bottom:0;left:0;right:0;z-index:2;flex-wrap:nowrap;justify-content:space-around;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 nav a{flex:1;flex-direction:column;gap:2px;padding:6px 2px;font-size:11px}nav a:not(.n-dash,.n-all,.n-add,.n-list,.n-more){display:none}.n-more{display:flex}main{padding-bottom:110px}}
+.card{box-shadow:0 6px 20px #3c3c8c12}a.btn{display:block;text-align:center;background:var(--acc);color:#fff;border-radius:12px;padding:11px;text-decoration:none;font-weight:600}
+.line,.hero,.item,.stat{display:flex;align-items:center;gap:12px}.line{justify-content:space-between;margin-bottom:10px}.hero{margin-bottom:12px}
+.ring{width:92px;height:92px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(var(--card) 58%,#0000 60%),conic-gradient(var(--acc) calc(var(--v)*1%),var(--line) 0)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat,.item{color:var(--ink);text-decoration:none}.stat b{display:block;font-size:20px}.stat i{color:var(--acc);background:#5b5bf01f;border-radius:12px;padding:8px;display:flex}
+.item{margin-bottom:8px}.item img{width:52px;height:52px;border-radius:12px;object-fit:cover}.item span{flex:1}
+.pill{font-size:12px;border-radius:20px;padding:4px 10px;background:#f59e0b22;color:#b45309}.pill.approved{background:#17803d22;color:var(--yes)}.pill.refused{background:#c0303b22;color:var(--no)}
+.noimg{width:100%;aspect-ratio:16/9;display:grid;place-content:center;justify-items:center;background:var(--bg);border-radius:12px;color:var(--mut)}summary{cursor:pointer;padding:8px 0}.chips button{border-radius:24px;flex:none}
+@media(max-width:700px){.n-dash{order:-3}.n-all{order:-2}.n-add{order:-1}.n-more{order:1}nav a.on{background:none;color:var(--acc)}nav a.n-add{flex:none;width:58px;height:58px;justify-content:center;border-radius:50%;background:var(--acc);color:#fff;margin-top:-26px;box-shadow:0 8px 18px #5b5bf066}.n-add span{display:none}}
 </style>
 <nav id="nav"></nav><main id="main">Chargement…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>

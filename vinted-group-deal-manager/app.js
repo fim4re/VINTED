@@ -2,7 +2,7 @@ const $=q=>document.querySelector(q),db=supabase.createClient(CONFIG.url,CONFIG.
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const eur=n=>(+n).toFixed(2)+' €',mad=n=>n==null?'— MAD':n.toFixed(2)+' MAD';
 const when=d=>new Date(d).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});
-const PAGES={dash:'Tableau de bord',all:'Tous les articles',pending:'Votes en attente',ok:'Approuvés',list:'Liste d’achat',budget:'Budget',members:'Membres',settings:'Réglages',add:'+ Ajouter'};
+const PAGES={dash:'Tableau de bord',all:'Tous les articles',pending:'Votes en attente',ok:'Approuvés',list:'Liste d’achat',budget:'Budget',members:'Membres',settings:'Réglages',add:'Ajouter'};
 const I={dash:'M3 11 12 3l9 8v10h-6v-6H9v6H3z',all:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',pending:'M12 3a9 9 0 1 0 .1 0M12 7v5l3 3',ok:'M4 12l5 5L20 6',list:'M6 8h12l1 13H5zM9 8a3 4 0 0 1 6 0',budget:'M3 6h18v13H3zM3 10h18M16 15h2',members:'M9 11a4 4 0 1 0-.1 0M2 21c1-8 13-8 14 0M17 4a4 4 0 0 1 0 7M18 15c3 1 4 3 4 6',settings:'M4 7h16M4 17h16M9 4v6M15 14v6',add:'M12 4v16M4 12h16',more:'M5 12h.1M12 12h.1M19 12h.1'};
 const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>`;
 PAGES.more='Plus';
@@ -22,25 +22,22 @@ async function load(){
  if(!document.activeElement?.closest('main input,main textarea,main select')&&!(location.hash==='#add'&&$('#add')))render()}
 function card(p,buy){
  const st=status(p.votes),mine=p.votes.find(v=>v.user_id===me),locked=p.state!=='none';
- return`<article class="card"><div class="ph">${p.photos.map(u=>`<img loading="lazy" src="${esc(u)}" alt="">`).join('')}</div>
- <h3>${esc(p.brand)} · ${esc(p.title)}</h3><div>${[p.category,p.gender,p.size,p.condition].map(esc).join(' · ')}</div>
- <div class="big">${eur(p.total)} <small>${mad(S.rate?p.total*S.rate:null)}</small></div>
- <div>Vinted ${eur(p.price)}, livraison ${eur(p.delivery)}, protection ${eur(p.fee)}</div>
- <div>Ajouté par ${name(p.added_by)}, ${when(p.created_at)}</div>
- ${p.seller?`<div>Vendeur : ${esc(p.seller)}</div>`:''}<p>${esc(p.notes)}</p>
- ${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">Voir sur Vinted</a>`:''}
- <p><b class="${st==='approved'?'yes':st==='refused'?'no':'wait'}">${ST[st].toUpperCase()} · ${p.votes.filter(v=>v.choice==='yes').length}/3</b></p>
- ${users.map(u=>{const v=p.votes.find(v=>v.user_id===u.id);return`<div>${name(u.id)} : <span class="${v?.choice||'wait'}">${v?V[v.choice]+' ('+when(v.updated_at)+')':'pas voté'}</span> ${esc(v?.comment)}</div>`}).join('')}
- ${locked?'':`<input data-c="${p.id}" placeholder="Votre commentaire" value="${esc(mine?.comment)}"><div class="row">${Object.entries(V).map(([k,l])=>`<button class="${k}${mine?.choice===k?' on':''}" data-vote="${k}" data-id="${p.id}">${l}</button>`).join('')}</div>`}
+ const link=p.url?`href="${esc(p.url)}" target="_blank" rel="noopener"`:'';
+ return`<article class="card"><a class="ph" ${link}>${p.photos.length?p.photos.map(u=>`<img loading="lazy" referrerpolicy="no-referrer" src="${esc(u)}" alt="">`).join(''):`<span class="noimg">${icon('list')} Aperçu indisponible</span>`}</a>
+ <h3>${esc(p.title)}</h3><div class="line"><b class="pill ${st}">${ST[st]} ${p.votes.filter(v=>v.choice==='yes').length}/3</b><b>${p.total==null?'Prix non ajouté':eur(p.total)+' · '+mad(S.rate?p.total*S.rate:null)}</b></div>
+ ${p.url?`<a class="btn" ${link}>Voir sur Vinted</a>`:''}
+ ${locked?'':`<div class="row">${Object.entries(V).map(([k,l])=>`<button class="${k}${mine?.choice===k?' on':''}" data-vote="${k}" data-id="${p.id}">${l}</button>`).join('')}</div><input data-c="${p.id}" placeholder="Votre commentaire (puis votez)" value="${esc(mine?.comment)}">`}
+ <details><summary>Votes et détails</summary><p>Ajouté par ${name(p.added_by)}, ${when(p.created_at)}<br>${[p.brand,p.category,p.size,p.condition].filter(Boolean).map(esc).join(', ')}</p>
+ ${users.map(u=>{const v=p.votes.find(v=>v.user_id===u.id);return`<div>${name(u.id)} : <span class="${v?.choice||'wait'}">${v?V[v.choice]+' ('+when(v.updated_at)+')':'pas voté'}</span> ${esc(v?.comment)}</div>`}).join('')}</details>
  ${p.removed_reason?`<p class="no">Retiré : ${esc(p.removed_reason)}</p>`:''}
  ${buy?`<div class="row"><select data-state="${p.id}">${opts([['none','Non acheté'],['purchased','Acheté'],['received','Reçu']],p.state)}</select>${locked?'':`<button data-remove="${p.id}">Retirer</button>`}</div>`:''}
- ${!locked&&p.added_by===me?`<button data-del="${p.id}">Supprimer mon annonce</button>`:''}</article>`}
+ ${!locked&&p.added_by===me?`<button data-del="${p.id}">Supprimer</button>`:''}</article>`}
 const grid=(a,buy)=>a.length?`<div class="grid">${a.map(p=>card(p,buy)).join('')}</div>`:'<p>Aucun article ici pour le moment.</p>';
 function filtered(){
  const f=F,has=(a,b)=>a.toLowerCase().includes(b.toLowerCase());
  const a=P.filter(p=>(!f.q||has(p.title+' '+p.brand+' '+(p.seller||''),f.q))&&['category','brand','gender','condition','added_by'].every(k=>!f[k]||p[k]===f[k])
  &&(!f.size||p.size.toLowerCase()===f.size.toLowerCase())&&(!f.status||status(p.votes)===f.status)
- &&(!f.min||p.total>=+f.min)&&(!f.max||p.total<=+f.max)&&(!f.since||new Date(p.created_at)>=new Date(f.since+'T00:00')));
+ &&(!f.min||p.total!=null&&p.total>=+f.min)&&(!f.max||p.total!=null&&p.total<=+f.max)&&(!f.since||new Date(p.created_at)>=new Date(f.since+'T00:00')));
  const yes=p=>p.votes.filter(v=>v.choice==='yes').length;
  return f.sort==='low'?a.sort((x,y)=>x.total-y.total):f.sort==='high'?a.sort((x,y)=>y.total-x.total):f.sort==='yes'?a.sort((x,y)=>yes(y)-yes(x)):a}
 const sel=(k,l,a)=>`<select data-f="${k}" aria-label="${l}">${opts(a,F[k],l)}</select>`;
@@ -53,10 +50,12 @@ function render(){
  const money=[['Dépensé',eur(b.spent)+'<br>'+mad(b.mad(b.spent))],['Réservé',eur(b.reserved)+'<br>'+mad(b.mad(b.reserved))],['Budget restant',mad(b.left)]];
  let h=`<h1>${PAGES[page]}</h1>`;
  if(page==='dash'){
-  const acts=P.flatMap(p=>[[p.created_at,`${name(p.added_by)} a ajouté ${esc(p.title)}`],...p.votes.map(v=>[v.updated_at,`${name(v.user_id)} : ${V[v.choice]} pour ${esc(p.title)}`])]).sort((x,y)=>new Date(y[0])-new Date(x[0])).slice(0,20);
-  const n=s=>P.filter(p=>status(p.votes)===s).length;
-  h+=warn+stats([['Articles proposés',P.length],['En attente',n('pending')],['Approuvés',n('approved')],['Refusés',n('refused')],['Achetés',P.filter(p=>p.state!=='none').length],...money])+'<h2>Activité</h2>'+acts.map(a=>`<p>${when(a[0])} — ${a[1]}</p>`).join('')}
- if(page==='all')h+=`<div class="row">${inp('q','Rechercher','search')}${sel('category','Type',CAT)}${sel('brand','Marque',BRAND)}${inp('size','Taille (M, 42…)')}${sel('gender','Genre',GENDER)}${sel('condition','État',COND)}${sel('status','Vote',Object.entries(ST))}${sel('added_by','Membre',users.map(u=>[u.id,u.name]))}${inp('min','Prix min €','number')}${inp('max','Prix max €','number')}${inp('since','Ajouté depuis','date')}${sel('sort','Plus récents',[['low','Prix croissant'],['high','Prix décroissant'],['yes','Plus approuvés']])}</div>`+grid(filtered());
+  const n=k=>P.filter(p=>status(p.votes)===k).length,done=P.length?Math.round((P.length-n('pending'))/P.length*100):0;
+  const tile=(k,i,l,v)=>`<a class="card stat" href="#${k}"><i>${icon(i)}</i><span>${l}<b>${v}</b></span></a>`;
+  h=`<h1>Bonjour, ${name(me)} 👋</h1>${warn}<div class="card hero"><div class="ring" style="--v:${done}"><b>${done}%</b></div><div><b>Décisions du groupe</b><br>${P.length-n('pending')} sur ${P.length} articles décidés</div></div>
+  <div class="tiles">${tile('all','all','Articles',P.length)}${tile('pending','pending','En attente',n('pending'))}${tile('ok','ok','Approuvés',n('approved'))}${tile('budget','budget','Reste',mad(b.left))}</div>
+  <h2>Derniers articles</h2>${P.slice(0,5).map(p=>`<a class="card item" href="#all">${p.photos[0]?`<img referrerpolicy="no-referrer" src="${esc(p.photos[0])}" alt="">`:icon('list')}<span>${esc(p.title)}<br><small>${name(p.added_by)}</small></span><b class="pill ${status(p.votes)}">${ST[status(p.votes)]}</b></a>`).join('')||'<p>Ajoutez votre premier lien avec le bouton +.</p>'}`}
+ if(page==='all')h+=`<div class="row chips">${[['','Tous'],...Object.entries(ST)].map(([k,l])=>`<button data-chip="${k}" class="${(F.status||'')===k?'p':''}">${l}</button>`).join('')}</div><details><summary>Filtres et recherche</summary><div class="row">${inp('q','Rechercher','search')}${sel('category','Type',CAT)}${sel('brand','Marque',BRAND)}${inp('size','Taille (M, 42…)')}${sel('gender','Genre',GENDER)}${sel('condition','État',COND)}${sel('status','Vote',Object.entries(ST))}${sel('added_by','Membre',users.map(u=>[u.id,u.name]))}${inp('min','Prix min €','number')}${inp('max','Prix max €','number')}${inp('since','Ajouté depuis','date')}${sel('sort','Plus récents',[['low','Prix croissant'],['high','Prix décroissant'],['yes','Plus approuvés']])}</div></details>`+grid(filtered());
  if(page==='pending')h+=grid(P.filter(p=>status(p.votes)==='pending'));
  if(page==='ok')h+=grid(P.filter(p=>status(p.votes)==='approved'&&p.state==='none'&&!p.removed_reason));
  if(page==='list')h+=warn+grid(P.filter(p=>status(p.votes)==='approved'&&!p.removed_reason),true)+'<h2>Retirés</h2>'+grid(P.filter(p=>p.removed_reason));
@@ -64,16 +63,14 @@ function render(){
  if(page==='more')h+='<div class="grid">'+['pending','ok','budget','members','settings'].map(k=>`<a class="card tile" href="#${k}">${icon(k)} ${PAGES[k]}</a>`).join('')+'</div>';
  if(page==='members')h+=stats(users.map(u=>[name(u.id),P.filter(p=>p.added_by===u.id).length+' ajout(s)']));
  if(page==='settings')h+=`<form class="card" id="prof"><label>Nom<input name="name" required value="${esc(users.find(u=>u.id===me).name)}"></label><label>Avatar (emoji)<input name="avatar" required maxlength="4" value="${esc(users.find(u=>u.id===me).avatar)}"></label><button class="p">Enregistrer</button></form><div class="row"><button id="theme">Mode clair / sombre</button><button id="out">Se déconnecter</button></div>`;
- if(page==='add'){const t=(n,l,x='required')=>`<label>${l}<input name="${n}" ${x}></label>`,s=(n,l,a)=>`<label>${l}<select name="${n}" required>${opts(a,'','Choisir')}</select></label>`,num=n=>`type="number" min="0" step="0.01" inputmode="decimal" ${n}`;
-  h+=`<form class="card" id="add">${t('url','Lien Vinted','type="url" pattern="https://.*" placeholder="Collez le lien ici"')}<p>Le lien remplit le nom, et parfois la marque et le type. Vérifiez, puis ajoutez le prix, la taille, l’état et une capture.</p><label>Photos ou captures<input name="files" type="file" accept="image/*" multiple required></label>${t('title','Nom')}${s('brand','Marque',BRAND)}${s('category','Type',CAT)}${s('gender','Genre',GENDER)}${t('size','Taille')}${s('condition','État',COND)}${t('price','Prix Vinted (€)',num('required'))}${t('delivery','Livraison (€)',num('required'))}${t('fee','Protection acheteur (€)',num('required'))}${t('seller','Vendeur','')}<label>Notes<textarea name="notes"></textarea></label><button class="p">Publier l’article</button></form>`}
+ if(page==='add')h+=`<form class="card" id="add"><label>Lien Vinted<input name="url" inputmode="url" required placeholder="Collez le lien ici"></label><label>Prix total en € (optionnel)<input name="price" type="number" min="0" step="0.01" inputmode="decimal"></label><details><summary>Ajouter une capture (optionnel)</summary><input name="files" type="file" accept="image/*" multiple></details><button class="p">Ajouter</button></form>`;
  $('#main').innerHTML=h;
- if(page==='add'&&shared){const f=$('#add');f.url.value=shared;fill(f);shared='';history.replaceState(null,'',location.pathname+'#add')}}
-function fill(f){const r=fromLink(f.url.value,BRAND,CAT);if(!r)return;f.url.value=r.url;for(const k of['title','brand','category'])if(r[k]&&!f[k].value)f[k].value=r[k]}
-document.addEventListener('input',e=>{if(e.target.name==='url')fill(e.target.form)});
+ if(page==='add'&&shared){const f=$('#add');f.url.value=shared;shared='';history.replaceState(null,'',location.pathname+'#add')}}
 document.addEventListener('change',async e=>{const d=e.target.dataset;
  if(d.f){F[d.f]=e.target.value;render()}
  if(d.state){try{await run(db.from('products').update({state:e.target.value}).eq('id',d.state))}finally{e.target.blur();load()}}});
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.chip!=null){F.status=d.chip;render();return}
  if(d.vote)await run(db.from('votes').upsert({product_id:d.id,user_id:me,choice:d.vote,comment:$(`[data-c="${d.id}"]`).value}));
  else if(d.remove){const r=prompt('Pourquoi retirer cet article ?')?.trim();if(!r)return;await run(db.from('products').update({removed_reason:r}).eq('id',d.remove))}
  else if(d.del){if(!confirm('Supprimer cet article ?'))return;await run(db.from('products').delete().eq('id',d.del))}
@@ -86,9 +83,14 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   if(f.id==='login'){await run(db.auth.signInWithPassword(o));document.activeElement?.blur();return start()}
   if(f.id==='set')await run(db.from('settings').update(o).eq('id',1));
   if(f.id==='prof')await run(db.from('profiles').update(o).eq('id',me));
-  if(f.id==='add'){const photos=[];
+  if(f.id==='add'){
+   const r=fromLink(o.url,BRAND,CAT);if(!r){alert('Collez un lien Vinted valide.');return}
+   const m=await fetch('/api/preview?url='+encodeURIComponent(r.url)).then(x=>x.json()).catch(()=>({}));
+   let photos=[];
    for(const file of f.files.files){const path=crypto.randomUUID()+'.'+file.name.split('.').pop();await run(db.storage.from('photos').upload(path,file));photos.push(db.storage.from('photos').getPublicUrl(path).data.publicUrl)}
-   delete o.files;o.url=o.url||null;await run(db.from('products').insert({...o,photos}));f.reset();location.hash='pending'}
+   if(!photos.length&&m.image?.startsWith('https://'))photos=[m.image];
+   await run(db.from('products').insert({url:r.url,title:m.title||r.title||'Article Vinted',brand:r.brand||'Autre',category:r.category||'Autre',price:o.price||null,photos}));
+   f.reset();location.hash='all'}
   document.activeElement?.blur();await load()
  }finally{btn.disabled=false}});
 async function start(){
